@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>WarrantyVault</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ═══════════════════════════════════════════════════════
+       DASHBOARD PAGE
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-dashboard" class="page active">
+    <!-- Header -->
+    <div class="top-header">
+      <div class="header-brand">
+        <div class="brand-logo" style="background:none;box-shadow:none">
+          <img src="img/logo.png" alt="WarrantyVault" style="width:36px;height:36px;border-radius:10px;object-fit:contain">
+        </div>
+        <span class="brand-name">WarrantyVault</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="navigate('alerts')" title="Alertas">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="badge"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="main-search" class="search-input" type="text" placeholder="Buscar productos, marcas..." autocomplete="off"
+          oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)">
+        <div id="search-results" class="search-results-dropdown"></div>
+      </div>
+    </div>
+
+    <!-- Value Card -->
+    <div style="padding: 0 20px 16px">
+      <div class="value-card">
+        <div class="value-card-label">Valor Total Asegurado</div>
+        <div class="value-card-amount" id="stat-value">€0</div>
+        <div class="value-card-sub" id="stat-value-sub">0 productos registrados</div>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-scroll">
+      <div class="stat-card" onclick="navigate('products')">
+        <div class="stat-icon accent">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        </div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total productos</div>
+      </div>
+
+      <div class="stat-card" onclick="navigate('products')">
+        <div class="stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="stat-value" id="stat-active">0</div>
+        <div class="stat-label">Activas</div>
+      </div>
+
+      <div class="stat-card" onclick="navigate('products')">
+        <div class="stat-icon yellow">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="stat-value" id="stat-expiring">0</div>
+        <div class="stat-label">Por vencer</div>
+      </div>
+
+      <div class="stat-card" onclick="navigate('products')">
+        <div class="stat-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="stat-value" id="stat-expired">0</div>
+        <div class="stat-label">Vencidas</div>
+      </div>
+    </div>
+
+    <div class="spacer-md"></div>
+
+    <!-- Alerts -->
+    <div class="section-header">
+      <span class="section-title">Alertas</span>
+      <span class="section-link" onclick="navigate('alerts')">Ver todas</span>
+    </div>
+    <div id="dash-alerts" class="alerts-strip"></div>
+
+    <div class="spacer-md"></div>
+
+    <!-- Recent Products -->
+    <div class="section-header">
+      <span class="section-title">Recientes</span>
+      <span class="section-link" onclick="navigate('products')">Ver todos</span>
+    </div>
+    <div id="dash-recent" class="products-list"></div>
+
+    <div class="spacer-lg"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       PRODUCTS PAGE
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-products" class="page">
+    <div class="top-header">
+      <div class="header-brand">
+        <span style="font-size:20px;font-weight:700;letter-spacing:-0.5px">Productos</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="exportCSV()" title="Exportar CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all"      onclick="renderProducts('all')">Todos</button>
+      <button class="filter-tab"        data-filter="active"   onclick="renderProducts('active')">Activos</button>
+      <button class="filter-tab"        data-filter="expiring" onclick="renderProducts('expiring')">Por vencer</button>
+      <button class="filter-tab"        data-filter="expired"  onclick="renderProducts('expired')">Vencidos</button>
+    </div>
+
+    <div id="products-list-main" class="products-list"></div>
+    <div class="spacer-lg"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       ADD PRODUCT PAGE
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-add" class="page">
+    <div class="top-header">
+      <button class="icon-btn" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span style="font-weight:600;font-size:16px">Nuevo producto</span>
+      <div style="width:38px"></div>
+    </div>
+
+    <div class="add-flow">
+      <!-- Progress Steps -->
+      <div class="flow-steps">
+        <div class="flow-step current"></div>
+        <div class="flow-step"></div>
+        <div class="flow-step"></div>
+      </div>
+
+      <!-- Step 1: Upload -->
+      <div class="flow-panel active" id="step-1">
+        <div style="margin-bottom:20px">
+          <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px">Sube tu ticket</div>
+          <div style="font-size:14px;color:var(--text-secondary)">Foto de ticket, factura PDF o imagen. El OCR extraerá los datos automáticamente.</div>
+        </div>
+
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept="image/*,application/pdf" onchange="handleFileUpload(event)">
+          <div class="upload-zone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="upload-zone-title">Subir archivo</div>
+          <div class="upload-zone-sub">Arrastra aquí o pulsa para seleccionar<br>JPG, PNG, PDF — hasta 20 MB</div>
+        </div>
+
+        <div id="upload-preview" class="upload-preview"></div>
+
+        <div id="ocr-status" class="ocr-status">
+          <div class="ocr-spinner"></div>
+          <span id="ocr-text" class="ocr-text">Procesando...</span>
+        </div>
+
+        <div class="spacer-md"></div>
+        <button class="btn btn-secondary" onclick="skipOCR()">
+          Introducir manualmente
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Step 2: Form -->
+      <div class="flow-panel" id="step-2">
+        <div style="margin-bottom:20px">
+          <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px">Confirma los datos</div>
+          <div style="font-size:14px;color:var(--text-secondary)">Revisa y completa la información del producto.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nombre del producto *</label>
+          <input id="f-name" class="form-control" type="text" placeholder="Ej: MacBook Pro 14">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Marca</label>
+            <input id="f-brand" class="form-control" type="text" placeholder="Apple">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <select id="f-category" class="form-control">
+              <option>Electronics</option>
+              <option>Mobile</option>
+              <option>Home Appliances</option>
+              <option>Audio</option>
+              <option>Computers</option>
+              <option>Wearables</option>
+              <option>Gaming</option>
+              <option>Photography</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tienda / Comercio</label>
+          <input id="f-store" class="form-control" type="text" placeholder="Amazon, MediaMarkt...">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Precio (€)</label>
+            <input id="f-price" class="form-control" type="number" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha de compra *</label>
+            <input id="f-purchase-date" class="form-control" type="date">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Garantía (meses) *</label>
+          <select id="f-warranty" class="form-control">
+            <option value="6">6 meses</option>
+            <option value="12" selected>12 meses</option>
+            <option value="24">24 meses</option>
+            <option value="36">36 meses</option>
+            <option value="48">48 meses</option>
+            <option value="60">60 meses</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">N.º de serie</label>
+            <input id="f-serial" class="form-control" type="text" placeholder="SN123456">
+          </div>
+          <div class="form-group">
+            <label class="form-label">N.º factura</label>
+            <input id="f-invoice" class="form-control" type="text" placeholder="FAC-001">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notas</label>
+          <textarea id="f-notes" class="form-control" rows="2" placeholder="Información adicional..."></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="setFlowStep(1)">Atrás</button>
+          <button class="btn btn-primary" onclick="confirmProduct()">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Confirmar
+          </button>
+        </div>
+        <div class="spacer-lg"></div>
+      </div>
+
+      <!-- Step 3: Success -->
+      <div class="flow-panel" id="step-3">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0;text-align:center">
+          <div style="width:80px;height:80px;border-radius:24px;background:var(--green-soft);border:1px solid rgba(34,197,94,0.25);display:flex;align-items:center;justify-content:center;margin-bottom:24px;animation:scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1)">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div style="font-size:24px;font-weight:700;letter-spacing:-0.7px;margin-bottom:8px">¡Guardado!</div>
+          <div style="font-size:15px;color:var(--text-secondary)">Tu producto ha sido añadido correctamente.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       CALENDAR PAGE
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-calendar" class="page">
+    <div class="top-header">
+      <span style="font-size:20px;font-weight:700;letter-spacing:-0.5px">Calendario</span>
+      <button class="icon-btn" onclick="openAddEvent(new Date().toISOString().split('T')[0])">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+
+    <!-- Legend -->
+    <div style="padding:0 20px 16px;display:flex;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--green)"></div>Activa
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--yellow)"></div>Por vencer
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--red)"></div>Vencida
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--blue)"></div>Evento
+      </div>
+    </div>
+
+    <div class="calendar-container">
+      <!-- Nav -->
+      <div class="calendar-nav">
+        <button class="calendar-nav-btn" onclick="calPrevMonth()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span id="cal-month-label" class="calendar-month"></span>
+        <button class="calendar-nav-btn" onclick="calNextMonth()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Grid -->
+      <div class="calendar-grid">
+        <div class="calendar-days-header">
+          <div class="cal-day-name">L</div>
+          <div class="cal-day-name">M</div>
+          <div class="cal-day-name">X</div>
+          <div class="cal-day-name">J</div>
+          <div class="cal-day-name">V</div>
+          <div class="cal-day-name">S</div>
+          <div class="cal-day-name">D</div>
+        </div>
+        <div id="cal-cells" class="calendar-cells"></div>
+      </div>
+
+      <!-- Events Panel -->
+      <div class="calendar-events">
+        <div id="cal-events-panel"></div>
+      </div>
+
+      <div class="spacer-lg"></div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       ALERTS PAGE
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-alerts" class="page">
+    <div class="top-header">
+      <button class="icon-btn" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span style="font-weight:600;font-size:16px">Alertas</span>
+      <div style="width:38px"></div>
+    </div>
+    <div id="alerts-container"></div>
+    <div class="spacer-lg"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       DETAIL PAGE
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-detail" class="page">
+    <div id="detail-content"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       BOTTOM NAVIGATION
+  ═══════════════════════════════════════════════════════ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Inicio
+    </button>
+    <button class="nav-item" data-page="products" onclick="navigate('products')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Productos
+    </button>
+    <button class="nav-item nav-add" data-page="add" onclick="navigate('add')">
+      <div class="nav-add-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      Añadir
+    </button>
+    <button class="nav-item" data-page="calendar" onclick="navigate('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Calendario
+    </button>
+    <button class="nav-item" data-page="alerts" onclick="navigate('alerts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Alertas
+    </button>
+  </nav>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       MODALS
+  ═══════════════════════════════════════════════════════ -->
+
+  <!-- Delete confirm modal -->
+  <div id="modal-delete" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-delete')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Eliminar producto</div>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:24px;line-height:1.6">
+        ¿Seguro que quieres eliminar este producto? Esta acción no se puede deshacer.
+      </p>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Cancelar</button>
+        <button class="btn btn-danger" id="delete-confirm-btn">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit product modal -->
+  <div id="modal-edit" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-edit')">
+    <div class="modal-sheet" style="max-height:90vh;overflow-y:auto">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Editar producto</div>
+      <input type="hidden" id="edit-id">
+
+      <div class="form-group">
+        <label class="form-label">Nombre *</label>
+        <input id="edit-name" class="form-control" type="text">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Marca</label>
+          <input id="edit-brand" class="form-control" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoría</label>
+          <select id="edit-category" class="form-control">
+            <option>Electronics</option><option>Mobile</option><option>Home Appliances</option>
+            <option>Audio</option><option>Computers</option><option>Wearables</option>
+            <option>Gaming</option><option>Photography</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tienda</label>
+        <input id="edit-store" class="form-control" type="text">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Precio (€)</label>
+          <input id="edit-price" class="form-control" type="number" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha compra</label>
+          <input id="edit-date" class="form-control" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Garantía (meses)</label>
+        <select id="edit-warranty" class="form-control">
+          <option value="6">6 meses</option><option value="12">12 meses</option>
+          <option value="24">24 meses</option><option value="36">36 meses</option>
+          <option value="48">48 meses</option><option value="60">60 meses</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">N.º serie</label>
+          <input id="edit-serial" class="form-control" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">N.º factura</label>
+          <input id="edit-invoice" class="form-control" type="text">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas</label>
+        <textarea id="edit-notes" class="form-control" rows="2"></textarea>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="closeModal('modal-edit')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveEdit()">Guardar</button>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- Add event modal -->
+  <div id="modal-add-event" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-add-event')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Añadir evento</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px" id="event-date-display"></div>
+
+      <div class="form-group">
+        <label class="form-label">Nombre del evento</label>
+        <input id="event-name" class="form-control" type="text" placeholder="Revisión, mantenimiento...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select id="event-type" class="form-control">
+          <option>Recordatorio</option>
+          <option>Revisión</option>
+          <option>Renovación</option>
+          <option>Mantenimiento</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="closeModal('modal-add-event')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveEvent()">Añadir</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Reminder Settings Modal -->
+  <div id="modal-reminders" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-reminders')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Recordatorios</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px" id="reminder-product-name"></div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Recibir aviso antes de que venza la garantía:</div>
+      <div class="reminder-grid">
+        <div class="reminder-chip active" data-days="90" onclick="toggleReminderChip(this)">
+          <span class="chip-label">90 días</span>
+          <div class="chip-check"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="reminder-chip active" data-days="30" onclick="toggleReminderChip(this)">
+          <span class="chip-label">30 días</span>
+          <div class="chip-check"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="reminder-chip active" data-days="15" onclick="toggleReminderChip(this)">
+          <span class="chip-label">15 días</span>
+          <div class="chip-check"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="reminder-chip active" data-days="7" onclick="toggleReminderChip(this)">
+          <span class="chip-label">7 días</span>
+          <div class="chip-check"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="reminder-chip active" data-days="1" onclick="toggleReminderChip(this)">
+          <span class="chip-label">1 día</span>
+          <div class="chip-check"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-top:24px">
+        <button class="btn btn-secondary" onclick="closeModal('modal-reminders')">Cancelar</button>
+        <button class="btn btn-primary" id="save-reminders-btn" onclick="saveReminders()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claim / Reclamación Modal -->
+  <div id="modal-claim" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-claim')">
+    <div class="modal-sheet" style="max-height:90vh;overflow-y:auto">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Expediente de Reclamación</div>
+      <div id="claim-content"></div>
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="modal-doc-preview" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-doc-preview')">
+    <div class="modal-sheet" style="max-height:90vh;overflow-y:auto">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="doc-preview-title">Vista previa</div>
+      <div id="doc-preview-content"></div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-doc-preview')">Cerrar</button>
+        <button class="btn btn-primary btn-sm" id="doc-preview-download-btn" onclick="closeModal('modal-doc-preview')">Descargar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+</div><!-- end app-container -->
+
+<!-- Tesseract.js OCR (optional, loads async) -->
+<script>
+  // Load Tesseract dynamically to not block render
+  setTimeout(() => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js';
+    s.async = true;
+    document.head.appendChild(s);
+  }, 2000);
+</script>
+
+<script src="js/app.js"></script>
+
+<style>
+@keyframes scaleIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+</style>
+
+</body>
+</html>
